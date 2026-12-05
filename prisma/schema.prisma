@@ -1,0 +1,151 @@
+// Bloom data model.
+// SQLite for local development. To deploy, change the provider to "postgresql"
+// and point DATABASE_URL at a hosted database (Neon, Supabase, ...).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// A ready-made bouquet from the curated catalogue (5-8 in the pilot).
+model Bouquet {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  description String
+  price       Int // customer price in PKR
+  cost        Int // estimated supplier cost in PKR (flowers + wrap), for contribution tracking
+  colors      String // comma-separated hex colours, used for the illustration
+  colorTags   String // comma-separated colour families, e.g. "red,white" (used by the gift finder)
+  occasions   String // comma-separated occasion keys (see src/lib/constants.ts)
+  style       String // "classic" | "romantic" | "cheerful" | "elegant" | "minimal"
+  imageUrl    String?
+  available   Boolean @default(true)
+  featured    Boolean @default(false)
+  sortOrder   Int     @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// A flower the custom builder may use. Only supplier-approved options are listed.
+model Flower {
+  id        String  @id @default(cuid())
+  name      String
+  color     String // display name, e.g. "Red"
+  hex       String // for the illustration
+  price     Int // customer price per stem in PKR
+  cost      Int // supplier cost per stem in PKR
+  maxStems  Int     @default(12)
+  available Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+// Wrapping / packaging for custom bouquets.
+model Wrapping {
+  id        String  @id @default(cuid())
+  name      String
+  hex       String
+  price     Int
+  cost      Int
+  available Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+// Paid add-ons (greeting card, chocolates, ...), available for any order.
+model AddOn {
+  id          String  @id @default(cuid())
+  name        String
+  description String  @default("")
+  price       Int
+  cost        Int
+  available   Boolean @default(true)
+  sortOrder   Int     @default(0)
+}
+
+// A pickup or delivery window customers can book.
+model Slot {
+  id        String   @id @default(cuid())
+  start     DateTime
+  end       DateTime
+  method    String // "PICKUP" | "DELIVERY"
+  capacity  Int      @default(5)
+  active    Boolean  @default(true)
+  orders    Order[]
+}
+
+model Order {
+  id                  String   @id @default(cuid())
+  code                String   @unique // short public code, e.g. BLM-7K2Q
+  kind                String // "READY" | "CUSTOM"
+  // Snapshot of what was ordered, so later catalogue edits don't change history.
+  itemsJson           String
+  summary             String // one-line human summary
+  customerName        String
+  phone               String
+  email               String?
+  recipientName       String?
+  cardMessage         String?
+  location            String? // hostel / room / department for delivery
+  notes               String?
+  substitutionAllowed Boolean  @default(true)
+  method              String // "PICKUP" | "DELIVERY"
+  slotId              String?
+  slot                Slot?    @relation(fields: [slotId], references: [id])
+  subtotal            Int
+  deliveryFee         Int
+  total               Int
+  estimatedCost       Int // supplier cost estimate for contribution reports
+  paymentMethod       String // "CASH" | "JAZZCASH" | "EASYPAISA" | "BANK"
+  paymentRef          String?
+  paymentStatus       String   @default("UNPAID") // "UNPAID" | "PAID" | "REFUNDED"
+  status              String   @default("REQUESTED")
+  adminNote           String? // internal only
+  customerNote        String? // shown to the customer on the tracking page
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  events              OrderEvent[]
+}
+
+// Status history shown on the tracking page and in the admin view.
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+model SupportRequest {
+  id        String   @id @default(cuid())
+  name      String
+  contact   String
+  orderCode String?
+  topic     String // "ORDER" | "CANCEL" | "DAMAGED" | "OTHER"
+  message   String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// Single-row settings table (id = "main").
+model Settings {
+  id                  String  @id @default("main")
+  pickupEnabled       Boolean @default(true)
+  deliveryEnabled     Boolean @default(true)
+  deliveryFee         Int     @default(150)
+  pickupPoint         String  @default("Bloom stall, outside the TUC (to be confirmed with GIKI admin)")
+  deliveryArea        String  @default("GIKI hostels and academic blocks only")
+  jazzcashNumber      String  @default("0300-0000000")
+  easypaisaNumber     String  @default("0300-0000000")
+  accountTitle        String  @default("Bloom (team account)")
+  supportPhone        String  @default("0300-0000000")
+  supportEmail        String  @default("bloom.giki@example.com")
+  minLeadHours        Int     @default(24)
+  monthlyFixedCost    Int     @default(8000)
+  orderingOpen        Boolean @default(true)
+  announcement        String  @default("")
+}

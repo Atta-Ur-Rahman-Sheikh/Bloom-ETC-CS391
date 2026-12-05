@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #faf6f0;
+  --color-paper: #ffffff;
+  --color-ink: #2a2226;
+  --color-muted: #6f6468;
+  --color-line: #ebe2d8;
+  --color-rose-50: #fbf0f4;
+  --color-rose-100: #f6dce6;
+  --color-rose-500: #b8436f;
+  --color-rose-600: #9b2c55;
+  --color-rose-700: #7f2245;
+  --color-sage-50: #eef3ee;
+  --color-sage-500: #5c7d61;
+  --color-sage-600: #4a6b4f;
+  --color-sage-700: #3a553e;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+html {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-rose-600 text-white shadow-sm hover:bg-rose-700;
+}
+
+@utility btn-secondary {
+  @apply btn border border-line bg-paper text-ink hover:border-rose-500 hover:text-rose-600;
+}
+
+@utility btn-sage {
+  @apply btn bg-sage-600 text-white hover:bg-sage-700;
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-paper shadow-[0_1px_2px_rgba(42,34,38,0.04)];
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-rose-500 focus:ring-2 focus:ring-rose-100;
+}
+
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-ink;
+}
+
+@utility chip {
+  @apply inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-paper px-3.5 py-1.5 text-sm transition hover:border-rose-500;
+}
+
+@utility chip-on {
+  @apply border-rose-600 bg-rose-50 text-rose-700;
+}
+
+@utility h-display {
+  @apply font-serif tracking-tight text-ink;
+}
+
+@utility badge {
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+}
+
