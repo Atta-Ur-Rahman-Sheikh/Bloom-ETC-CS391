@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getBookableSlots, getPublicCatalog, getSettings } from "@/lib/db";
 import { fmtSlot } from "@/lib/format";
 import { CheckoutForm } from "./CheckoutForm";
+import { PageHeader } from "@/components/Fun";
 
 export const metadata: Metadata = { title: "Checkout" };
 
@@ -14,11 +15,10 @@ async function CheckoutPageContent() {
   const slots = await getBookableSlots(settings.minLeadHours);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="h-display text-4xl">Checkout</h1>
-      <p className="mt-2 text-muted">
+    <div className="mx-auto max-w-6xl px-4 py-12">
+      <PageHeader title="Almost there!" kicker="🧺 checkout" color="bg-sun">
         No account needed. You&apos;re sending an order request: we confirm availability and the final price before you pay.
-      </p>
+      </PageHeader>
       <CheckoutForm
         catalog={catalog}
         settings={{

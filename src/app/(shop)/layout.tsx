@@ -1,61 +1,80 @@
 import Link from "next/link";
+import { FlowerDoodle, HeartDoodle, SparkleDoodle } from "@/components/Doodles";
 
 const NAV = [
-  { href: "/bouquets", label: "Bouquets" },
-  { href: "/build", label: "Build your own" },
-  { href: "/finder", label: "Gift finder" },
-  { href: "/track", label: "Track order" },
+  { href: "/bouquets", label: "Bouquets", hover: "hover:bg-bubble" },
+  { href: "/build", label: "Build one", hover: "hover:bg-mint" },
+  { href: "/finder", label: "Gift quiz", hover: "hover:bg-lilac" },
+  { href: "/track", label: "Track", hover: "hover:bg-sky" },
 ];
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line/80 bg-cream/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-rose-600 text-lg text-white">✿</span>
-            <span className="font-serif text-2xl font-semibold tracking-tight text-rose-600">Bloom</span>
+      <header className="sticky top-3 z-40 px-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border-[3px] border-ink bg-paper py-2 pl-3 pr-2 shadow-pop">
+          <Link href="/" className="group flex items-center gap-2" aria-label="Bloom home">
+            <FlowerDoodle className="h-10 w-10 transition-transform duration-500 group-hover:rotate-[360deg]" />
+            <span className="font-display text-3xl tracking-wide text-ink">bloom</span>
           </Link>
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden items-center gap-1.5 md:flex">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="rounded-full px-3.5 py-2 text-sm font-medium text-ink/80 hover:bg-rose-50 hover:text-rose-700">
+              <Link
+                key={n.href}
+                href={n.href}
+                className={`rounded-full border-[2.5px] border-transparent px-4 py-1.5 font-semibold transition-all hover:-rotate-2 hover:border-ink hover:shadow-pop-sm ${n.hover}`}
+              >
                 {n.label}
               </Link>
             ))}
           </nav>
-          <details className="relative md:hidden">
-            <summary className="btn-secondary list-none px-3 py-2" aria-label="Menu">☰</summary>
-            <div className="card absolute right-0 mt-2 flex w-52 flex-col p-2">
+          <Link href="/bouquets" className="btn-sun hidden py-2 md:inline-flex">
+            Send flowers <span className="animate-wiggle">🌷</span>
+          </Link>
+          <details className="group relative md:hidden">
+            <summary className="btn-sun list-none px-4 py-2" aria-label="Menu">Menu</summary>
+            <div className="card absolute right-0 mt-3 flex w-56 flex-col gap-1 p-2">
               {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-sm hover:bg-rose-50">
+                <Link key={n.href} href={n.href} className={`rounded-xl px-3 py-2 font-semibold ${n.hover}`}>
                   {n.label}
                 </Link>
               ))}
-              <Link href="/support" className="rounded-lg px-3 py-2 text-sm hover:bg-rose-50">Help</Link>
+              <Link href="/support" className="rounded-xl px-3 py-2 font-semibold hover:bg-sun">Help</Link>
             </div>
           </details>
         </div>
       </header>
+
       <main className="flex-1">{children}</main>
-      <footer className="mt-20 border-t border-line bg-paper">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-muted sm:grid-cols-3">
+
+      <footer className="relative mt-24 overflow-hidden border-t-[3px] border-ink bg-ink text-paper">
+        <SparkleDoodle className="absolute left-[8%] top-10 h-10 w-10 animate-float" />
+        <HeartDoodle className="absolute right-[10%] top-16 h-12 w-12 animate-float-slow" style={{ ["--r" as string]: "12deg" }} />
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-6 pt-16 sm:grid-cols-3">
           <div>
-            <p className="font-serif text-xl text-rose-600">Bloom</p>
-            <p className="mt-2 max-w-xs">Flowers for GIKI, made simple. Built by students, for students.</p>
+            <p className="font-display text-2xl text-sun">Made with love (and petals)</p>
+            <p className="mt-2 max-w-xs text-paper/75">Flowers for GIKI, made simple. Built by five students who were tired of not knowing where to buy flowers on campus.</p>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <p className="font-semibold text-ink">Shop</p>
-            <Link href="/bouquets" className="hover:text-rose-600">Ready-made bouquets</Link>
-            <Link href="/build" className="hover:text-rose-600">Build your own</Link>
-            <Link href="/finder" className="hover:text-rose-600">Gift finder</Link>
+          <div className="flex flex-col gap-2">
+            <p className="font-display text-xl text-bubble">Shop</p>
+            <Link href="/bouquets" className="w-fit hover:text-sun hover:underline">Ready-made bouquets</Link>
+            <Link href="/build" className="w-fit hover:text-sun hover:underline">Build your own</Link>
+            <Link href="/finder" className="w-fit hover:text-sun hover:underline">Gift quiz</Link>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <p className="font-semibold text-ink">Help</p>
-            <Link href="/track" className="hover:text-rose-600">Track an order</Link>
-            <Link href="/support" className="hover:text-rose-600">Contact & support</Link>
-            <Link href="/policies" className="hover:text-rose-600">Orders, refunds & substitutions</Link>
+          <div className="flex flex-col gap-2">
+            <p className="font-display text-xl text-mint">Help</p>
+            <Link href="/track" className="w-fit hover:text-sun hover:underline">Track an order</Link>
+            <Link href="/support" className="w-fit hover:text-sun hover:underline">Contact & support</Link>
+            <Link href="/policies" className="w-fit hover:text-sun hover:underline">Orders, refunds & substitutions</Link>
           </div>
         </div>
+        <p
+          className="select-none whitespace-nowrap text-center font-display leading-[0.8] text-bubble"
+          style={{ fontSize: "clamp(6rem, 24vw, 20rem)", WebkitTextStroke: "3px #fffdf8" }}
+          aria-hidden="true"
+        >
+          bloom
+        </p>
       </footer>
     </>
   );

@@ -3,6 +3,7 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 import type { Metadata } from "next";
 import { getPublicCatalog, getSettings } from "@/lib/db";
 import { Builder } from "./Builder";
+import { PageHeader } from "@/components/Fun";
 
 export const metadata: Metadata = { title: "Build your own bouquet" };
 
@@ -20,12 +21,10 @@ async function BuildPageContent({ searchParams }: PageProps<"/build">) {
   const budget = typeof sp.budget === "string" && Number(sp.budget) > 0 ? Number(sp.budget) : undefined;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="h-display text-4xl">Build your own bouquet</h1>
-      <p className="mt-2 max-w-2xl text-muted">
-        Choose the stems and the wrapping. Every option here is one our partner florist has approved, and the price updates
-        as you go.
-      </p>
+    <div className="mx-auto max-w-6xl px-4 py-12">
+      <PageHeader title="Build your own bouquet" kicker="✂️ florist mode" color="bg-mint">
+        Pick the stems and the wrap, and watch it grow in 3D. Every option is florist-approved, and the price updates as you go.
+      </PageHeader>
       <Builder
         catalog={catalog}
         orderingOpen={settings.orderingOpen}

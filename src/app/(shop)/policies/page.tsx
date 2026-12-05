@@ -1,4 +1,9 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/Fun";
+import { Reveal } from "@/components/Reveal";
+
+const ICONS = ["🧾", "🔁", "✋", "🥀", "📦", "🔒"];
+const BGS = ["bg-bubble", "bg-sun", "bg-mint", "bg-lilac", "bg-sky", "bg-tomato"];
 
 export const metadata: Metadata = { title: "Order policy" };
 
@@ -50,15 +55,21 @@ const SECTIONS = [
 
 export default function PoliciesPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="h-display text-4xl">Orders, refunds & substitutions</h1>
-      <p className="mt-2 text-sm text-muted">Pilot policy. It may change as we learn from our first orders.</p>
-      <div className="mt-8 space-y-8">
-        {SECTIONS.map((s) => (
-          <section key={s.h}>
-            <h2 className="font-serif text-2xl">{s.h}</h2>
-            {s.p.map((t) => <p key={t} className="mt-2 text-muted">{t}</p>)}
-          </section>
+    <div className="mx-auto max-w-3xl px-4 py-12">
+      <PageHeader title="Orders, refunds & substitutions" kicker="📜 the fine print (but friendly)" color="bg-lilac">
+        Pilot policy. It may change as we learn from our first orders.
+      </PageHeader>
+      <div className="mt-10 space-y-6">
+        {SECTIONS.map((s, i) => (
+          <Reveal key={s.h} delay={60}>
+            <section className={`card flex gap-4 p-5 ${i % 2 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]"}`}>
+              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-[3px] border-ink text-2xl shadow-pop-sm ${BGS[i % BGS.length]}`}>{ICONS[i % ICONS.length]}</span>
+              <div>
+                <h2 className="font-display text-2xl">{s.h}</h2>
+                {s.p.map((t) => <p key={t} className="mt-2 text-muted">{t}</p>)}
+              </div>
+            </section>
+          </Reveal>
         ))}
       </div>
     </div>

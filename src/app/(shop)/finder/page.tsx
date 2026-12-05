@@ -3,6 +3,7 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 import type { Metadata } from "next";
 import { getPublicCatalog, split } from "@/lib/db";
 import { Finder } from "./Finder";
+import { PageHeader } from "@/components/Fun";
 
 export const metadata: Metadata = { title: "Gift finder" };
 
@@ -24,9 +25,10 @@ async function FinderPageContent() {
   }));
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="h-display text-4xl">Gift finder</h1>
-      <p className="mt-2 text-muted">Answer a few quick questions and we&apos;ll suggest bouquets that fit the occasion and your budget.</p>
+    <div className="mx-auto max-w-3xl px-4 py-12">
+      <PageHeader title="The gift quiz" kicker="🔮 30 seconds, tops" color="bg-lilac">
+        Five tiny questions and we&apos;ll match you with bouquets that fit the moment and your wallet.
+      </PageHeader>
       <Finder
         bouquets={bouquets}
         flowers={catalog.flowers}

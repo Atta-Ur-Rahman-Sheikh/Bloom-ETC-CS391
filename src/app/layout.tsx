@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Fraunces } from "next/font/google";
+import { Fredoka, Lilita_One } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
+const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"] });
+const lilita = Lilita_One({ variable: "--font-lilita", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
   title: { default: "Bloom: flowers for GIKI", template: "%s · Bloom" },
@@ -11,11 +11,11 @@ export const metadata: Metadata = {
     "Choose or build a bouquet, see the price as you go, and pick it up on campus or have it delivered to your hostel.",
 };
 
-export const viewport: Viewport = { themeColor: "#9b2c55" };
+export const viewport: Viewport = { themeColor: "#ff8fb8" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${fraunces.variable} h-full antialiased`}>
+    <html lang="en" className={`${fredoka.variable} ${lilita.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

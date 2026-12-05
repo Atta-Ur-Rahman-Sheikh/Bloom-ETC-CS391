@@ -21,19 +21,19 @@ export function ReadyOrderPanel({ bouquet, catalog, orderingOpen }: Props) {
   return (
     <div className="space-y-5">
       <div>
-        <p className="label">Add something extra</p>
+        <p className="label">Add something sweet 🍬</p>
         <AddOnPicker addOns={catalog.addOns} value={addOnIds} onChange={setAddOnIds} />
       </div>
       <PriceBreakdown price={price} note="Delivery (if you choose it) is added at checkout. We confirm availability before you pay." />
       <button
-        className="btn-primary w-full py-3 text-base"
+        className="btn-primary w-full py-3.5 text-lg"
         disabled={!bouquet.available || !orderingOpen}
         onClick={() => {
           saveDraft(sel);
           router.push("/checkout");
         }}
       >
-        {!bouquet.available ? "Currently unavailable" : !orderingOpen ? "Ordering paused" : "Continue to checkout"}
+        {!bouquet.available ? "Currently unavailable" : !orderingOpen ? "Ordering paused" : "Continue to checkout →"}
       </button>
     </div>
   );

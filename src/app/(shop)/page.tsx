@@ -1,19 +1,39 @@
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/PageSkeleton";
 import Link from "next/link";
 import { connection } from "next/server";
 import { db, getSettings } from "@/lib/db";
+import type { Head } from "@/lib/bouquet3d";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { BouquetCard } from "@/components/BouquetCard";
-import { BouquetArt } from "@/components/BouquetArt";
+import { Bouquet3D } from "@/components/three/Bouquet3D";
+import { BouncyText, Marquee } from "@/components/Fun";
+import { Reveal } from "@/components/Reveal";
+import { FlowerDoodle, HeartDoodle, LeafDoodle, SparkleDoodle, SquiggleDoodle } from "@/components/Doodles";
 
-const STEPS = [
-  { t: "Choose", d: "Pick a ready-made bouquet, build your own, or let the gift finder suggest one." },
-  { t: "See the price", d: "The itemized price updates with every choice. No surprises." },
-  { t: "We confirm", d: "We check availability with our florist and confirm your slot." },
-  { t: "Hand over", d: "Pick it up on campus or have it delivered to the hostel." },
+const HERO_HEADS: Head[] = [
+  { hex: "#ff5c93", type: "rose" },
+  { hex: "#ffd23f", type: "sunflower" },
+  { hex: "#fffdf8", type: "lily" },
+  { hex: "#ff8fb8", type: "carnation" },
+  { hex: "#b9a3ff", type: "daisy" },
+  { hex: "#e8243c", type: "rose" },
+  { hex: "#fffdf8", type: "filler" },
+  { hex: "#ff9a3d", type: "daisy" },
+  { hex: "#ffb3cc", type: "rose" },
+  { hex: "#ffd23f", type: "sunflower" },
+  { hex: "#fffdf8", type: "filler" },
+  { hex: "#c81d3a", type: "carnation" },
+  { hex: "#ff8fb8", type: "rose" },
 ];
 
-async function HomePageContent() {
+const STEPS = [
+  { t: "Pick", d: "Grab a ready-made bouquet, build your own, or take the gift quiz.", c: "bg-bubble", e: "👆" },
+  { t: "Peek the price", d: "Itemized and live. Every stem, every rupee. No surprises.", c: "bg-sun", e: "🧾" },
+  { t: "We check", d: "We confirm with our florist and lock in your time slot.", c: "bg-mint", e: "📞" },
+  { t: "Hand over", d: "Pick it up on campus or we bring it to the hostel. Aww.", c: "bg-lilac", e: "💐" },
+];
+
+async function HomeContent() {
   await connection();
   const [featured, settings] = await Promise.all([
     db.bouquet.findMany({ where: { featured: true }, orderBy: { sortOrder: "asc" }, take: 3 }),
@@ -23,88 +43,126 @@ async function HomePageContent() {
   return (
     <>
       {settings.announcement && (
-        <div className="bg-sage-600 px-4 py-2 text-center text-sm text-white">{settings.announcement}</div>
+        <div className="mx-auto mt-4 max-w-6xl px-4">
+          <p className="sticker w-full justify-center bg-mint text-center">📣 {settings.announcement}</p>
+        </div>
       )}
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-12 md:grid-cols-2 md:pt-20">
-        <div>
-          <p className="badge bg-rose-100 text-rose-700">For GIKI students</p>
-          <h1 className="h-display mt-4 text-5xl leading-[1.05] md:text-6xl">
-            Send flowers without <em className="text-rose-600">leaving campus.</em>
+
+      {/* ───── Hero ───── */}
+      <section className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pb-16 pt-10 md:grid-cols-[1.05fr_1fr] md:pt-16">
+        <div className="relative z-10">
+          <span className="sticker -rotate-3 animate-pop-in bg-sun" style={{ ["--r" as string]: "-3deg" }}>
+            ✿ only for GIKI-ites
+          </span>
+          <h1 className="h-display mt-6 text-[3.4rem] leading-[0.92] sm:text-7xl lg:text-[5.4rem]">
+            <BouncyText text="Send a hug" />
+            <br />
+            <span className="relative inline-block">
+              <BouncyText text="in bouquet" delay={350} className="relative z-10" />
+              <SquiggleDoodle className="absolute -bottom-6 left-0 w-full text-bubble" color="#ff8fb8" />
+            </span>
+            <br />
+            <BouncyText text="form." delay={700} className="text-rose-600" />
           </h1>
-          <p className="mt-5 max-w-md text-lg text-muted">
-            Choose or build a bouquet, see the price as you go, add a personal note, and pick it up on campus or have it
-            delivered to the hostel.
+          <p className="mt-6 max-w-md animate-slide-up text-lg text-muted [animation-delay:900ms]">
+            Choose or build a bouquet, watch the price update live, add a sweet note, and grab it on campus (or we&apos;ll bring it to the hostel).
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/bouquets" className="btn-primary px-6 py-3 text-base">Browse bouquets</Link>
-            <Link href="/finder" className="btn-secondary px-6 py-3 text-base">Help me choose →</Link>
+          <div className="mt-8 flex animate-slide-up flex-wrap gap-4 [animation-delay:1050ms]">
+            <Link href="/bouquets" className="btn-primary px-7 py-3.5 text-lg">Browse bouquets</Link>
+            <Link href="/build" className="btn-secondary px-7 py-3.5 text-lg">Build one ✂️</Link>
           </div>
           {!settings.orderingOpen && (
-            <p className="mt-6 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">Ordering is paused right now. You can still browse.</p>
+            <p className="sticker mt-6 rotate-1 bg-tomato">Ordering is paused right now, but feel free to browse!</p>
           )}
         </div>
-        <div className="relative mx-auto aspect-square w-full max-w-md">
-          <div className="absolute inset-6 rounded-full bg-rose-100" />
-          <BouquetArt
-            colors={["#c81d3a", "#f08bb0", "#f7f3ee", "#f08bb0", "#c81d3a", "#ffffff", "#f6c445", "#f08bb0", "#c81d3a", "#f7f3ee", "#8e5bb5", "#f08bb0", "#c81d3a"]}
-            wrap="#f4cbd6"
-            seed="hero"
-            className="relative h-full w-full drop-shadow-xl"
-          />
-        </div>
-      </section>
 
-      <section className="border-y border-line bg-paper">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-12 md:grid-cols-3">
-          {[
-            { i: "🌷", t: "Effortless gifting", d: "Choose, personalize, pay and arrange the handover in one place." },
-            { i: "🧾", t: "Clear pricing", d: "An itemized price that updates with every choice, with no hidden charges." },
-            { i: "💌", t: "A personal touch", d: "Pick the colours, the occasion and a handwritten-style message." },
-          ].map((f) => (
-            <div key={f.t} className="flex gap-4">
-              <span className="text-3xl">{f.i}</span>
-              <div>
-                <h3 className="font-serif text-xl">{f.t}</h3>
-                <p className="mt-1 text-sm text-muted">{f.d}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <div className="flex items-end justify-between">
-          <h2 className="h-display text-3xl">Student favourites</h2>
-          <Link href="/bouquets" className="text-sm font-semibold text-rose-600 hover:underline">See all →</Link>
-        </div>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((b) => (
-            <BouquetCard key={b.id} b={b} />
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4">
-        <div className="card grid gap-8 bg-gradient-to-br from-rose-50 to-paper p-8 md:grid-cols-[1fr_1.4fr] md:p-12">
-          <div>
-            <h2 className="h-display text-3xl">Want something of your own?</h2>
-            <p className="mt-3 text-muted">
-              Choose the flowers, stem counts and wrapping yourself. You&apos;ll see the price change with every stem.
-            </p>
-            <Link href="/build" className="btn-primary mt-6">Open the bouquet builder</Link>
+        <div className="relative mx-auto aspect-square w-full max-w-[520px]">
+          <div className="absolute inset-4 animate-blob border-[3px] border-ink bg-bubble shadow-pop-lg" />
+          <div className="absolute inset-10 animate-blob rounded-full border-[3px] border-dashed border-ink/40 [animation-delay:-3s]" />
+          <div className="absolute inset-0">
+            <Bouquet3D heads={HERO_HEADS} wrap="#ffd23f" zoom={false} />
           </div>
-          <ol className="grid gap-4 sm:grid-cols-2">
-            {STEPS.map((s, i) => (
-              <li key={s.t} className="flex gap-3">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-rose-600 text-sm font-bold text-white">{i + 1}</span>
-                <div>
-                  <p className="font-semibold">{s.t}</p>
-                  <p className="text-sm text-muted">{s.d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <SparkleDoodle className="absolute left-2 top-6 h-12 w-12 animate-float" />
+          <HeartDoodle className="absolute right-4 top-2 h-14 w-14 animate-float-slow" style={{ ["--r" as string]: "14deg" }} />
+          <LeafDoodle className="absolute bottom-10 left-0 h-14 w-14 animate-float-slow" style={{ ["--r" as string]: "-20deg" }} />
+          <span className="sticker absolute -right-2 bottom-16 rotate-6 animate-wiggle bg-mint text-base">fresh! ✨</span>
         </div>
+      </section>
+
+      <Marquee items={["Fresh bouquets", "Live prices", "Hostel delivery", "Cute notes", "Pickup on campus", "No account needed"]} />
+
+      {/* ───── How it works ───── */}
+      <section className="mx-auto max-w-6xl px-4 py-20">
+        <Reveal>
+          <h2 className="h-display text-center text-5xl">How it works</h2>
+          <p className="mt-2 text-center text-lg text-muted">Four tiny steps between you and someone&apos;s big smile.</p>
+        </Reveal>
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <Reveal key={s.t} delay={i * 110}>
+              <div className={`card card-hover relative h-full p-6 pt-10 ${i % 2 ? "rotate-2" : "-rotate-2"} hover:rotate-0`}>
+                <span className={`absolute -top-6 left-5 grid h-14 w-14 place-items-center rounded-full border-[3px] border-ink font-display text-3xl shadow-pop ${s.c}`}>
+                  {i + 1}
+                </span>
+                <span className="absolute right-4 top-4 text-3xl">{s.e}</span>
+                <h3 className="font-display text-2xl tracking-wide">{s.t}</h3>
+                <p className="mt-2 text-muted">{s.d}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ───── Favourites ───── */}
+      <section className="mx-auto max-w-6xl px-4">
+        <Reveal className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="sticker rotate-2 bg-lilac">★ campus faves</span>
+            <h2 className="h-display mt-3 text-5xl">Student favourites</h2>
+          </div>
+          <Link href="/bouquets" className="btn-secondary">See them all →</Link>
+        </Reveal>
+        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((b, i) => (
+            <Reveal key={b.id} delay={i * 120}>
+              <BouquetCard b={b} index={i} />
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ───── Build CTA ───── */}
+      <section className="mx-auto mt-24 max-w-6xl px-4">
+        <Reveal>
+          <div className="card relative overflow-hidden bg-mint p-8 shadow-pop-lg md:p-14">
+            <FlowerDoodle className="absolute -right-10 -top-10 h-48 w-48 animate-spin-slow opacity-90" color="#ffd23f" />
+            <FlowerDoodle className="absolute -bottom-12 right-40 h-32 w-32 animate-spin-slow [animation-direction:reverse]" color="#b9a3ff" />
+            <div className="relative max-w-xl">
+              <h2 className="h-display text-5xl leading-none md:text-6xl">Be the florist. 🧑‍🎨</h2>
+              <p className="mt-4 text-lg">
+                Pick every stem, choose the wrap, and watch your bouquet grow in 3D as you go. Spin it, admire it, send it.
+              </p>
+              <Link href="/build" className="btn-sun mt-7 px-7 py-3.5 text-lg">Open the builder</Link>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ───── Quiz CTA ───── */}
+      <section className="mx-auto mt-16 grid max-w-6xl gap-8 px-4 md:grid-cols-3">
+        {[
+          { q: "No idea what to get?", a: "Take the 30-second gift quiz.", href: "/finder", c: "bg-sun", cta: "Start quiz" },
+          { q: "Already ordered?", a: "Follow your bouquet's journey.", href: "/track", c: "bg-sky", cta: "Track it" },
+          { q: "Something wrong?", a: "We're real students. We answer.", href: "/support", c: "bg-bubble", cta: "Get help" },
+        ].map((x, i) => (
+          <Reveal key={x.q} delay={i * 100}>
+            <Link href={x.href} className={`card card-hover group block h-full p-6 ${x.c}`}>
+              <p className="font-display text-2xl">{x.q}</p>
+              <p className="mt-1">{x.a}</p>
+              <span className="mt-4 inline-block font-bold transition group-hover:translate-x-2">{x.cta} →</span>
+            </Link>
+          </Reveal>
+        ))}
       </section>
     </>
   );
@@ -113,7 +171,7 @@ async function HomePageContent() {
 export default function HomePage() {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <HomePageContent />
+      <HomeContent />
     </Suspense>
   );
 }

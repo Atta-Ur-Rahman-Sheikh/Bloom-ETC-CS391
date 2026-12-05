@@ -7,6 +7,10 @@ import { suggestBouquets, suggestCustom, type FinderAnswers, type FinderBouquet 
 import { formatPKR, type CatalogFlower, type CatalogWrapping } from "@/lib/pricing";
 import { saveDraft } from "@/lib/draft";
 import { BouquetVisual } from "@/components/BouquetCard";
+import { FlowerDoodle } from "@/components/Doodles";
+
+const Q_COLORS = ["bg-bubble", "bg-sun", "bg-mint", "bg-lilac", "bg-sky"];
+const Q_EMOJI = ["🎉", "🥰", "💸", "🎨", "✨"];
 
 type B = FinderBouquet & { description: string; colors: string; imageUrl: string | null };
 
@@ -80,8 +84,8 @@ export function Finder({
             <input type="number" min={300} step={100} className="input w-32 py-1.5" value={a.budget || ""} onChange={(e) => set({ budget: Number(e.target.value) })} />
           </label>
           {card && (
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="accent-rose-600" checked={a.includeCard} onChange={(e) => set({ includeCard: e.target.checked })} />
+            <label className="flex w-fit items-center gap-2 rounded-full border-[2.5px] border-ink bg-paper px-3 py-1.5 text-sm font-bold">
+              <input type="checkbox" className="h-5 w-5 accent-[#ff8fb8]" checked={a.includeCard} onChange={(e) => set({ includeCard: e.target.checked })} />
               Include a greeting card (+{formatPKR(cardPrice)})
             </label>
           )}
@@ -98,7 +102,7 @@ export function Finder({
               const on = a.colors.includes(c.key);
               return (
                 <button key={c.key} type="button" onClick={() => set({ colors: on ? a.colors.filter((x) => x !== c.key) : [...a.colors, c.key] })} className={`chip ${on ? "chip-on" : ""}`}>
-                  <span className="h-4 w-4 rounded-full border border-line" style={{ background: c.hex }} /> {c.label}
+                  <span className="h-5 w-5 rounded-full border-[2.5px] border-ink" style={{ background: c.hex }} /> {c.label}
                 </button>
               );
             })}
@@ -113,8 +117,8 @@ export function Finder({
       body: (
         <div className="grid gap-2 sm:grid-cols-2">
           {[{ key: "", label: "No preference", hint: "Surprise me" }, ...STYLES].map((s) => (
-            <button key={s.key} type="button" onClick={() => set({ style: s.key })} className={`rounded-xl border p-3 text-left transition ${a.style === s.key ? "border-rose-600 bg-rose-50" : "border-line bg-paper hover:border-rose-500"}`}>
-              <p className="font-medium">{s.label}</p>
+            <button key={s.key} type="button" onClick={() => set({ style: s.key })} className={`rounded-2xl border-[3px] border-ink p-3 text-left transition-all ${a.style === s.key ? "-rotate-1 bg-sun shadow-pop" : "bg-paper shadow-pop-sm hover:-translate-y-0.5 hover:shadow-pop"}`}>
+              <p className="font-display text-lg">{s.label}</p>
               <p className="text-xs text-muted">{s.hint}</p>
             </button>
           ))}
@@ -132,34 +136,34 @@ export function Finder({
     return (
       <div className="mt-8">
         <div className="flex items-center justify-between">
-          <h2 className="font-serif text-2xl">Our suggestions</h2>
-          <button type="button" className="text-sm text-muted hover:text-rose-600" onClick={() => setStep(0)}>← Change answers</button>
+          <h2 className="h-display text-4xl">Ta-da! Our picks 🎁</h2>
+          <button type="button" className="chip text-sm" onClick={() => setStep(0)}>← Change answers</button>
         </div>
         {results.length === 0 && (
-          <div className="card mt-4 p-6 text-sm text-muted">
+          <div className="card mt-6 bg-sun p-6 font-semibold">
             None of our ready-made bouquets fit within {formatPKR(a.budget)}
             {a.includeCard ? " including a card" : ""}. Try a slightly higher budget, or build a smaller custom bouquet below.
           </div>
         )}
-        <div className="mt-4 space-y-4">
+        <div className="mt-6 space-y-6">
           {results.map((r, i) => {
             const b = bouquets.find((x) => x.id === r.bouquet.id)!;
             return (
-              <div key={b.id} className="card flex flex-col gap-4 p-4 sm:flex-row">
-                <div className="aspect-square w-full shrink-0 rounded-xl bg-gradient-to-b from-rose-50 to-cream p-3 sm:w-36">
+              <div key={b.id} className={`card card-hover flex animate-pop-in flex-col gap-4 p-4 sm:flex-row ${i % 2 ? "rotate-1" : "-rotate-1"}`} style={{ animationDelay: `${i * 120}ms`, ["--r" as string]: "0deg" }}>
+                <div className={`aspect-square w-full shrink-0 rounded-2xl border-[3px] border-ink p-3 sm:w-40 ${Q_COLORS[i % Q_COLORS.length]}`}>
                   <BouquetVisual b={b} className="mx-auto h-full" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-serif text-xl">
-                      {i === 0 && <span className="badge mr-2 bg-rose-600 align-middle text-white">Best match</span>}
+                    <h3 className="font-display text-2xl">
+                      {i === 0 && <span className="sticker mr-2 rotate-[-4deg] bg-bubble align-middle text-sm">★ Best match</span>}
                       {b.name}
                     </h3>
-                    <span className="font-semibold text-rose-600">{formatPKR(r.total)}</span>
+                    <span className="sticker bg-paper">{formatPKR(r.total)}</span>
                   </div>
                   <p className="mt-1 text-sm text-muted">{b.description}</p>
-                  <ul className="mt-2 space-y-0.5 text-xs text-sage-700">
-                    {r.reasons.map((x) => <li key={x}>✓ {x}</li>)}
+                  <ul className="mt-2 space-y-0.5 text-sm font-semibold">
+                    {r.reasons.map((x) => <li key={x}>💚 {x}</li>)}
                   </ul>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
@@ -179,17 +183,18 @@ export function Finder({
           })}
         </div>
         {custom && (
-          <div className="card mt-6 bg-gradient-to-br from-sage-50 to-paper p-5">
-            <h3 className="font-serif text-xl">Or start from a custom bouquet</h3>
-            <p className="mt-1 text-sm text-muted">
+          <div className="card relative mt-8 overflow-hidden bg-mint p-6">
+            <FlowerDoodle className="absolute -right-6 -top-6 h-28 w-28 animate-spin-slow" color="#ffd23f" />
+            <h3 className="relative font-display text-2xl">Or start from a custom bouquet</h3>
+            <p className="relative mt-1 max-w-md text-sm">
               We&apos;ve put together a mix of stems in your colours that fits around {formatPKR(custom.total)}. Adjust it
               however you like.
             </p>
             <Link
-              className="btn-sage mt-3"
+              className="btn-sun relative mt-4"
               href={`/build?stems=${Object.entries(custom.stems).map(([id, n]) => `${id}:${n}`).join(",")}&wrap=${custom.wrappingId}&budget=${a.budget}`}
             >
-              Open in the builder
+              Open in the builder ✂️
             </Link>
           </div>
         )}
@@ -202,20 +207,33 @@ export function Finder({
 
   const cur = steps[step];
   return (
-    <div className="mt-8">
-      <div className="mb-6 flex gap-1.5">
+    <div className="mt-10">
+      <div className="mb-8 flex items-center gap-1">
         {steps.map((_, i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-rose-600" : "bg-line"}`} />
+          <div key={i} className="flex flex-1 items-center gap-1">
+            <FlowerDoodle
+              className={`h-9 w-9 shrink-0 transition-all duration-500 ${i <= step ? "scale-100 rotate-0" : "scale-75 -rotate-45 opacity-30 grayscale"}`}
+              color={["#ff8fb8", "#ffd23f", "#7ee8c7", "#b9a3ff", "#8fd3ff"][i]}
+            />
+            {i < steps.length - 1 && (
+              <span className="h-2 flex-1 overflow-hidden rounded-full border-2 border-ink bg-paper">
+                <span className="block h-full bg-ink transition-all duration-500" style={{ width: i < step ? "100%" : "0%" }} />
+              </span>
+            )}
+          </div>
         ))}
       </div>
-      <div className="card p-6">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted">Question {step + 1} of {steps.length}</p>
-        <h2 className="mt-1 font-serif text-2xl">{cur.title}</h2>
-        <div className="mt-5">{cur.body}</div>
-        <div className="mt-6 flex justify-between">
-          <button type="button" className="btn-secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</button>
+      <div key={step} className="card animate-pop-in p-6 shadow-pop-lg md:p-8" style={{ ["--r" as string]: "0deg" }}>
+        <div className="flex items-center gap-3">
+          <span className={`grid h-12 w-12 place-items-center rounded-2xl border-[3px] border-ink text-2xl shadow-pop-sm ${Q_COLORS[step]}`}>{Q_EMOJI[step]}</span>
+          <p className="text-sm font-bold uppercase tracking-wider text-muted">Question {step + 1} of {steps.length}</p>
+        </div>
+        <h2 className="h-display mt-4 text-4xl">{cur.title}</h2>
+        <div className="mt-6">{cur.body}</div>
+        <div className="mt-8 flex justify-between">
+          <button type="button" className="btn-secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>← Back</button>
           <button type="button" className="btn-primary" disabled={!cur.done} onClick={() => setStep(step + 1)}>
-            {step === steps.length - 1 ? "Show suggestions" : "Next"}
+            {step === steps.length - 1 ? "Show my picks 🎁" : "Next →"}
           </button>
         </div>
       </div>
