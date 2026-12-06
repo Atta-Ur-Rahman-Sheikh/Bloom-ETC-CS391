@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Bloom design tokens ─────────────────────────
+   Cozy cartoon: ink outlines, hard offset shadows, candy colours. */
+@theme {
+  --color-ink: #1d1626;
+  --color-cream: #fff3e2;
+  --color-paper: #fffdf8;
+  --color-muted: #5e5367;
+  --color-line: #e3d3bf;
+
+  --color-bubble: #ff8fb8;
+  --color-sun: #ffd23f;
+  --color-mint: #7ee8c7;
+  --color-lilac: #b9a3ff;
+  --color-sky: #8fd3ff;
+  --color-tomato: #ff7a59;
+  --color-leaf: #3fae5a;
+
+  /* Older names, remapped so admin screens pick up the new look. */
+  --color-rose-50: #ffe8f0;
+  --color-rose-100: #ffd0e1;
+  --color-rose-200: #ffb3cc;
+  --color-rose-500: #ff5c93;
+  --color-rose-600: #e93d7a;
+  --color-rose-700: #c2255f;
+  --color-rose-800: #8f1844;
+  --color-sage-50: #dcfbe9;
+  --color-sage-500: #2fb873;
+  --color-sage-600: #1d9a5c;
+  --color-sage-700: #137a49;
+
+  --font-sans: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --font-display: var(--font-lilita), var(--font-fredoka), ui-rounded, sans-serif;
+  --font-serif: var(--font-lilita), ui-rounded, sans-serif;
+
+  --shadow-pop: 4px 4px 0 0 var(--color-ink);
+  --shadow-pop-sm: 2px 2px 0 0 var(--color-ink);
+  --shadow-pop-lg: 7px 7px 0 0 var(--color-ink);
+
+  --animate-wiggle: wiggle 2.4s ease-in-out infinite;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-float-slow: float 8s ease-in-out infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-blob: blob 9s ease-in-out infinite;
+  --animate-pop-in: pop-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-bump: bump 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-letter: letter 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-slide-up: slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+    50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 6deg)); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes blob {
+    0%, 100% { border-radius: 58% 42% 55% 45% / 47% 58% 42% 53%; }
+    33% { border-radius: 42% 58% 38% 62% / 58% 42% 58% 42%; }
+    66% { border-radius: 52% 48% 64% 36% / 40% 60% 40% 60%; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.6) rotate(-6deg); }
+    to { opacity: 1; transform: scale(1) rotate(var(--r, 0deg)); }
+  }
+  @keyframes bump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18) rotate(-3deg); }
+    100% { transform: scale(1); }
+  }
+  @keyframes letter {
+    0% { opacity: 0; transform: translateY(60%) scale(0.5) rotate(-12deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+html {
+  background-color: var(--color-cream);
+  background-image:
+    url("/bg-doodles.svg"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.09 0 0 0 0 0.15 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 320px 320px, 180px 180px;
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-sun);
+  color: var(--color-ink);
+}
+
+/* Scroll reveal (see components/Reveal.tsx) */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px) scale(0.97);
+  transition:
+    opacity 0.6s ease,
+    transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: var(--delay, 0ms);
+}
+[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ───────────────────────── Building blocks ───────────────────────── */
+@utility btn {
+  @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full border-[3px] border-ink px-5 py-2.5 text-[15px] font-semibold text-ink shadow-pop transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-pop-lg active:translate-x-1 active:translate-y-1 active:shadow-none disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-bubble;
+}
+@utility btn-secondary {
+  @apply btn bg-paper;
+}
+@utility btn-sage {
+  @apply btn bg-mint;
+}
+@utility btn-sun {
+  @apply btn bg-sun;
+}
+@utility card {
+  @apply rounded-[22px] border-[3px] border-ink bg-paper shadow-pop;
+}
+@utility card-hover {
+  @apply transition-all duration-200 hover:-translate-y-1.5 hover:-rotate-1 hover:shadow-pop-lg;
+}
+@utility input {
+  @apply w-full rounded-2xl border-[3px] border-ink bg-paper px-4 py-2.5 text-[15px] font-medium outline-none transition placeholder:text-muted/60 focus:-translate-y-0.5 focus:shadow-pop;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-semibold text-ink;
+}
+@utility chip {
+  @apply inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border-[2.5px] border-ink bg-paper px-3.5 py-1.5 text-sm font-semibold shadow-pop-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-pop active:translate-y-0.5 active:shadow-none;
+}
+@utility chip-on {
+  @apply bg-sun;
+}
+@utility h-display {
+  @apply font-display tracking-wide text-ink;
+}
+@utility badge {
+  @apply inline-flex items-center rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold;
+}
+@utility sticker {
+  @apply inline-flex items-center gap-1.5 rounded-full border-[3px] border-ink px-4 py-1.5 font-display text-sm tracking-wide shadow-pop;
+}
+@utility receipt {
+  position: relative;
+  padding: 1rem 1.15rem 1.9rem;
+  background-color: #fff6df;
+  background-image: repeating-linear-gradient(transparent 0 27px, rgb(29 22 38 / 0.06) 27px 28px);
+  border: 3px solid var(--color-ink);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%;
+}
