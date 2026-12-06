@@ -13,6 +13,9 @@ const NAV = [
 
 export const metadata = { robots: { index: false } };
 
+// Every page reads live data from Postgres, so render on each request (never at build time).
+export const dynamic = "force-dynamic";
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col">

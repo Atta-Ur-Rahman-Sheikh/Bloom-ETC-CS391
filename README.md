@@ -39,7 +39,11 @@ Supplier costs are stored for reporting but **never sent to the browser**.
 
 ## Getting started
 
-Requirements: Node.js 20+.
+Requirements: Node.js 20+ and a Postgres database. The quickest local one is Docker:
+
+```powershell
+docker run -d --name bloom-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=bloom -p 5432:5432 postgres:17-alpine
+```
 
 ```powershell
 npm install
@@ -49,7 +53,7 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Edit `.env` and set `ADMIN_PASSWORD` and `SESSION_SECRET` (any random string of 16+ characters). Then create and fill the database:
+The default `DATABASE_URL` and `DIRECT_URL` match the Docker database above. Edit `.env` and set `ADMIN_PASSWORD` and `SESSION_SECRET` (any random string of 16+ characters). Then create and fill the database:
 
 ```powershell
 npm run setup
@@ -69,6 +73,8 @@ Open http://localhost:3000 for the shop and http://localhost:3000/admin for the 
 | `npm test` | Unit tests for pricing, gift finder and unit economics |
 | `npm run lint` | ESLint |
 | `npm run build` | Production build |
+| `npm run preview` | Build for Cloudflare and run it locally in the Workers runtime |
+| `npm run deploy` | Build for Cloudflare and deploy |
 | `npm run db:seed` | Reset the catalogue, slots and settings to the sample data (keeps orders; set `SEED_RESET_ORDERS=1` to wipe them too) |
 | `npm run db:studio` | Browse the database in Prisma Studio |
 
@@ -78,12 +84,53 @@ Open http://localhost:3000 for the shop and http://localhost:3000/admin for the 
 - Set the real pickup point, delivery area, payment numbers and support contacts in **Settings**.
 - Review the policy text in `src/app/(shop)/policies/page.tsx` as a team.
 - Add real bouquet photos (Catalogue → Edit → Photo URL); the drawn illustrations are placeholders.
-- To deploy (e.g. Vercel), switch `prisma/schema.prisma` to `provider = "postgresql"`, point `DATABASE_URL` at a hosted
-  Postgres (Neon, Supabase), and run `npx prisma db push` plus `npm run db:seed` once.
+
+## Deploying (Cloudflare Workers + Supabase)
+
+The site runs on Cloudflare Workers through the [OpenNext adapter](https://opennext.js.org/cloudflare) and stores data in
+Supabase Postgres.
+
+1. **Database.** Create a Supabase project. In *Connect → ORMs → Prisma* (or *Project Settings → Database*) copy two
+   connection strings: the **transaction pooler** URL (port 6543) and the **session pooler** URL (port 5432). Put them in
+   `.env` as `DATABASE_URL` and `DIRECT_URL`, then create the tables and sample data:
+
+   ```powershell
+   npx prisma db push
+   ```
+
+   ```powershell
+   npm run db:seed
+   ```
+
+2. **Cloudflare.** Sign in once, then store the secrets the Worker needs (paste the values when asked; use the 6543 URL
+   for `DATABASE_URL`):
+
+   ```powershell
+   npx wrangler login
+   ```
+
+   ```powershell
+   npx wrangler secret put DATABASE_URL
+   ```
+
+   Repeat for `ADMIN_PASSWORD` and `SESSION_SECRET`. The Worker is created on first deploy, so if `secret put` asks to
+   create it, say yes.
+
+3. **Deploy.** `npm run deploy` builds with OpenNext and uploads the Worker. The build creates symlinks, which Windows
+   only allows with *Developer Mode* on (Settings → System → For developers) or inside WSL. Without either, build in
+   Docker instead:
+
+   ```powershell
+   docker run --rm -it -v "${PWD}:/src:ro" -e CLOUDFLARE_API_TOKEN -w /app node:24-bookworm bash -c "tar -C /src --exclude=./node_modules --exclude=./.next --exclude=./.open-next -cf - . | tar -xf - && npm ci && npm run deploy"
+   ```
+
+   (Create `CLOUDFLARE_API_TOKEN` from the *Edit Cloudflare Workers* template in the Cloudflare dashboard.)
+
+`npm run preview` runs the Worker build locally against the database in `.dev.vars` (copy of `.env`).
 
 ## Tech stack
 
-Next.js 16 (App Router, Server Actions, Cache Components) · React 19 · TypeScript · Tailwind CSS 4 · Prisma 6 (SQLite locally) · Zod · Vitest
+Next.js 16 (App Router, Server Actions, Cache Components) · React 19 · TypeScript · Tailwind CSS 4 · Prisma 6 + Postgres (Supabase) · Cloudflare Workers via OpenNext · three.js / React Three Fiber · Zod · Vitest
 
 ## Project structure
 

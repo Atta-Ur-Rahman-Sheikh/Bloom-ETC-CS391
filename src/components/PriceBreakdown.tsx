@@ -5,7 +5,7 @@ export function PriceBreakdown({ price, budget, note }: { price: PriceResult; bu
   const over = budget !== undefined && price.subtotal > budget;
   return (
     <div className="receipt text-sm">
-      <p className="mb-2 text-center font-display text-lg tracking-widest">~ RECEIPT ~</p>
+      <p className="mb-2 text-center font-display text-lg tracking-widest">Your order</p>
       <ul className="space-y-1.5 font-medium">
         {price.lines.map((l, i) => (
           <li key={i} className="flex justify-between gap-3">
@@ -16,7 +16,7 @@ export function PriceBreakdown({ price, budget, note }: { price: PriceResult; bu
             <span className="tabular-nums">{formatPKR(l.amount)}</span>
           </li>
         ))}
-        {price.lines.length === 0 && <li className="text-center text-muted">Nothing here yet… 🌱</li>}
+        {price.lines.length === 0 && <li className="text-center text-muted">Nothing selected yet.</li>}
         {price.deliveryFee > 0 && (
           <li className="flex justify-between gap-3">
             <span>Delivery</span>
@@ -32,7 +32,7 @@ export function PriceBreakdown({ price, budget, note }: { price: PriceResult; bu
       </div>
       {budget !== undefined && (
         <p className={`mt-2 rounded-full border-2 border-ink px-3 py-1 text-center text-xs font-bold ${over ? "bg-tomato" : "bg-mint"}`}>
-          {over ? `${formatPKR(price.subtotal - budget)} over your budget 😬` : `${formatPKR(budget - price.subtotal)} left in your budget 🎉`}
+          {over ? `${formatPKR(price.subtotal - budget)} over your budget` : `${formatPKR(budget - price.subtotal)} left in your budget`}
         </p>
       )}
       <p className="mt-3 text-xs text-muted">{note ?? "We confirm availability and the final price before you pay."}</p>

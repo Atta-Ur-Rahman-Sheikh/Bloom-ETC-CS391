@@ -21,12 +21,12 @@ async function BouquetsPageContent({ searchParams }: PageProps<"/bouquets">) {
     <div className="relative mx-auto max-w-6xl px-4 py-12">
       <SparkleDoodle className="absolute right-6 top-10 hidden h-14 w-14 animate-float md:block" />
       <FlowerDoodle className="absolute right-28 top-28 hidden h-20 w-20 animate-spin-slow md:block" color="#b9a3ff" />
-      <PageHeader title="Ready-made bouquets" kicker="💐 the shelf">
+      <PageHeader title="Ready-made bouquets">
         A small, curated set our partner florist makes reliably. Add a card or treats on the next step.
       </PageHeader>
 
       <div className="mt-8 flex flex-wrap gap-2.5">
-        <Link href="/bouquets" className={`chip ${!active ? "chip-on" : ""}`}>✿ All</Link>
+        <Link href="/bouquets" className={`chip ${!active ? "chip-on" : ""}`}>All</Link>
         {OCCASIONS.map((o) => (
           <Link key={o.key} href={`/bouquets?occasion=${o.key}`} className={`chip ${active === o.key ? "chip-on" : ""}`}>
             <span>{o.emoji}</span> {o.label}
@@ -44,8 +44,7 @@ async function BouquetsPageContent({ searchParams }: PageProps<"/bouquets">) {
         </div>
       ) : (
         <div className="card mt-10 bg-sun p-10 text-center">
-          <p className="text-5xl">🥺</p>
-          <p className="mt-3 font-display text-2xl">Nothing tagged for this one yet.</p>
+          <p className="mt-3 font-display text-2xl">No ready-made bouquet for this occasion yet.</p>
           <Link href="/build" className="btn-primary mt-5">Build your own instead</Link>
         </div>
       )}

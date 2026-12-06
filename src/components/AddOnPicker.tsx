@@ -3,15 +3,6 @@ import { formatPKR } from "@/lib/pricing";
 
 type AddOn = { id: string; name: string; description: string; price: number; available: boolean };
 
-const EMOJI: [RegExp, string][] = [
-  [/card|note/i, "💌"],
-  [/choc/i, "🍫"],
-  [/teddy|bear/i, "🧸"],
-  [/balloon/i, "🎈"],
-  [/candle/i, "🕯️"],
-];
-const emojiFor = (n: string) => EMOJI.find(([re]) => re.test(n))?.[1] ?? "🎁";
-
 export function AddOnPicker({ addOns, value, onChange }: { addOns: AddOn[]; value: string[]; onChange: (ids: string[]) => void }) {
   const list = addOns.filter((a) => a.available);
   if (!list.length) return null;
@@ -32,8 +23,8 @@ export function AddOnPicker({ addOns, value, onChange }: { addOns: AddOn[]; valu
               checked={on}
               onChange={() => onChange(on ? value.filter((x) => x !== a.id) : [...value, a.id])}
             />
-            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border-[2.5px] border-ink bg-paper text-xl transition ${on ? "animate-bump" : ""}`}>
-              {on ? "✓" : emojiFor(a.name)}
+            <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border-[2.5px] border-ink bg-paper text-base font-bold transition ${on ? "animate-bump" : ""}`}>
+              {on ? "✓" : ""}
             </span>
             <span className="flex-1 text-sm">
               <span className="flex justify-between gap-2 font-bold">

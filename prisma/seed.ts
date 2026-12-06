@@ -7,8 +7,12 @@
  * and only deletes orders when SEED_RESET_ORDERS=1)
  */
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
-const db = new PrismaClient();
+// Seeding writes a lot, so prefer the direct (non-pooled) connection when there is one.
+const db = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL || "" }),
+});
 
 const bouquets = [
   {

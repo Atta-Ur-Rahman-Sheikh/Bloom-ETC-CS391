@@ -3,7 +3,7 @@ import { useActionState, useEffect, useState, useSyncExternalStore } from "react
 import Link from "next/link";
 import { placeOrder, type FormState } from "@/app/actions";
 import { priceOrder, type Catalog, type CatalogBouquet, type Method, type OrderSelection } from "@/lib/pricing";
-import { headsForBouquet, headsForStems } from "@/lib/bouquet3d";
+import { extrasFor, headsForBouquet, headsForStems } from "@/lib/bouquet3d";
 import { Bouquet3D } from "@/components/three/Bouquet3D";
 import { FlowerDoodle } from "@/components/Doodles";
 import { CARD_MESSAGE_MAX, PAYMENT_METHODS } from "@/lib/constants";
@@ -49,7 +49,7 @@ function Field({ name, label, error, children, hint }: { name: string; label: st
       <label htmlFor={name} className="label">{label}</label>
       {children}
       {hint && !error && <p className="mt-1 text-xs text-muted">{hint}</p>}
-      {error && <p className="mt-1.5 w-fit rounded-full border-2 border-ink bg-tomato px-2.5 py-0.5 text-xs font-bold">⚠️ {error}</p>}
+      {error && <p className="mt-1.5 w-fit rounded-full border-2 border-ink bg-tomato px-2.5 py-0.5 text-xs font-bold">{error}</p>}
     </div>
   );
 }
@@ -75,7 +75,7 @@ export function CheckoutForm({ catalog, settings, slots }: { catalog: CheckoutCa
     return (
       <div className="card mt-8 bg-sun p-10 text-center">
         <FlowerDoodle className="mx-auto h-20 w-20 animate-float" />
-        <p className="mt-3 font-display text-2xl">Your basket is empty… for now 🧺</p>
+        <p className="mt-3 font-display text-2xl">You haven&apos;t chosen a bouquet yet.</p>
         <div className="mt-4 flex justify-center gap-3">
           <Link href="/bouquets" className="btn-primary">Browse bouquets</Link>
           <Link href="/build" className="btn-secondary">Build your own</Link>
@@ -121,7 +121,7 @@ export function CheckoutForm({ catalog, settings, slots }: { catalog: CheckoutCa
         </section>
 
         <section className="card space-y-5 p-6">
-          <SectionTitle n={2}>Personal touch 💌</SectionTitle>
+          <SectionTitle n={2}>Card and recipient</SectionTitle>
           <Field name="recipientName" label="Recipient's name (optional)" error={fe.recipientName}>
             <input id="recipientName" name="recipientName" defaultValue={v.recipientName} className="input" />
           </Field>
@@ -138,7 +138,7 @@ export function CheckoutForm({ catalog, settings, slots }: { catalog: CheckoutCa
               return (
                 <label key={m} className={`rounded-2xl border-[3px] border-ink p-4 transition-all ${!enabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${method === m ? "-rotate-1 bg-sun shadow-pop" : "bg-paper shadow-pop-sm hover:-translate-y-0.5 hover:shadow-pop"}`}>
                   <input type="radio" name="method" value={m} className="sr-only" checked={method === m} disabled={!enabled} onChange={() => { setMethod(m); setSlotId(""); }} />
-                  <p className="font-display text-lg">{m === "PICKUP" ? "🏫 Pick up on campus" : "🛵 Deliver to me"}<span className="ml-2 text-sm font-normal text-muted">{m === "PICKUP" ? "Free" : `Rs ${settings.deliveryFee}`}</span></p>
+                  <p className="font-display text-lg">{m === "PICKUP" ? "Pick up on campus" : "Deliver to me"}<span className="ml-2 text-sm font-normal text-muted">{m === "PICKUP" ? "Free" : `Rs ${settings.deliveryFee}`}</span></p>
                   <p className="mt-1 text-xs text-muted">{m === "PICKUP" ? settings.pickupPoint : settings.deliveryArea}</p>
                   {!enabled && <p className="mt-1 text-xs text-rose-600">Not available right now</p>}
                 </label>
@@ -197,24 +197,24 @@ export function CheckoutForm({ catalog, settings, slots }: { catalog: CheckoutCa
             <input type="checkbox" name="agree" defaultChecked={v.agree === "on"} className="mt-0.5 h-5 w-5 shrink-0 accent-[#ff8fb8]" />
             <span>I&apos;ve read the <Link href="/policies" target="_blank" className="font-medium text-rose-600 underline">order, cancellation & refund policy</Link>.</span>
           </label>
-          {fe.agree && <p className="w-fit rounded-full border-2 border-ink bg-tomato px-2.5 py-0.5 text-xs font-bold">⚠️ {fe.agree}</p>}
+          {fe.agree && <p className="w-fit rounded-full border-2 border-ink bg-tomato px-2.5 py-0.5 text-xs font-bold">{fe.agree}</p>}
         </section>
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <div className="card overflow-hidden shadow-pop-lg">
           <div className="relative h-56 border-b-[3px] border-ink bg-bubble">
-            {heads.length > 0 && <Bouquet3D heads={heads} wrap={wrapHex} zoom={false} hint={false} />}
-            <Link href={editHref} className="chip absolute right-3 top-3 text-xs">✏️ Edit</Link>
+            {heads.length > 0 && <Bouquet3D heads={heads} wrap={wrapHex} extras={extrasFor(selection.addOnIds, catalog.addOns)} zoom={false} hint={false} />}
+            <Link href={editHref} className="chip absolute right-3 top-3 text-xs">Edit</Link>
           </div>
           <div className="space-y-4 p-5">
           <h2 className="font-display text-2xl">Order summary</h2>
           <PriceBreakdown price={price} />
           {price.errors.length > 0 && (
-            <ul className="rounded-2xl border-[3px] border-ink bg-tomato/40 p-3 text-sm font-semibold">{price.errors.map((e) => <li key={e}>⚠️ {e}</li>)}</ul>
+            <ul className="rounded-2xl border-[3px] border-ink bg-tomato/40 p-3 text-sm font-semibold">{price.errors.map((e) => <li key={e}>{e}</li>)}</ul>
           )}
           <button className="btn-primary w-full py-3.5 text-lg" disabled={pending || price.errors.length > 0 || !settings.orderingOpen}>
-            {pending ? <><FlowerDoodle className="h-6 w-6 animate-spin" /> Sending…</> : "Send order request 💐"}
+            {pending ? <><FlowerDoodle className="h-6 w-6 animate-spin" /> Sending…</> : "Send order request"}
           </button>
           </div>
         </div>

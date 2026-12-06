@@ -33,7 +33,7 @@ async function OrderPageContent({ params, searchParams }: PageProps<"/track/[cod
   const current = ORDER_STATUSES.find((s) => s.key === order.status);
   const isNew = sp.new === "1";
 
-  const STEP_ICONS = ["📝", "✅", "✂️", "🎀", "💐"];
+  
   const STEP_BG = ["bg-bubble", "bg-sun", "bg-mint", "bg-lilac", "bg-sky"];
 
   return (
@@ -43,9 +43,9 @@ async function OrderPageContent({ params, searchParams }: PageProps<"/track/[cod
       {isNew && (
         <div className="card relative mb-8 animate-pop-in overflow-hidden bg-mint p-6 shadow-pop-lg" style={{ ["--r" as string]: "-1deg" }}>
           <FlowerDoodle className="absolute -right-6 -top-6 h-28 w-28 animate-spin-slow" color="#ffd23f" />
-          <p className="relative font-display text-3xl">Yay! Your order request is in 🌸</p>
+          <p className="relative font-display text-3xl">Your order request has been sent</p>
           <p className="relative mt-2 max-w-xl">
-            We&apos;ll check availability with our florist and confirm shortly. <b>Bookmark this page</b> to follow along. You
+            We&apos;ll check availability with our florist and confirm shortly. <b>Bookmark this page</b> to check its status. You
             can also find it any time with code <b>{order.code}</b> and your phone number.
           </p>
         </div>
@@ -75,11 +75,11 @@ async function OrderPageContent({ params, searchParams }: PageProps<"/track/[cod
                   </span>
                 )}
                 <span
-                  className={`relative z-10 grid h-12 w-12 place-items-center rounded-full border-[3px] border-ink text-xl transition sm:h-14 sm:w-14 sm:text-2xl ${
+                  className={`relative z-10 grid h-12 w-12 place-items-center rounded-full border-[3px] border-ink font-display text-xl transition sm:h-14 sm:w-14 sm:text-2xl ${
                     done ? `${STEP_BG[i]} shadow-pop-sm` : "bg-paper opacity-50 grayscale"
                   } ${now ? "animate-wiggle" : ""}`}
                 >
-                  {STEP_ICONS[i]}
+                  {i < stepIndex ? "✓" : i + 1}
                 </span>
                 <p className={`mt-2 text-[11px] leading-tight sm:text-sm ${done ? "font-bold" : "text-muted"}`}>{s.label}</p>
               </li>
@@ -87,7 +87,7 @@ async function OrderPageContent({ params, searchParams }: PageProps<"/track/[cod
           })}
         </ol>
       )}
-      <p className="mt-4 rounded-2xl border-[3px] border-dashed border-ink bg-paper p-4 font-semibold">💬 {current?.hint}</p>
+      <p className="mt-4 rounded-2xl border-[3px] border-dashed border-ink bg-paper p-4 font-semibold">{current?.hint}</p>
       {order.customerNote && (
         <div className="mt-3 rounded-2xl border-[3px] border-ink bg-sun p-4 shadow-pop-sm">
           <b>Message from Bloom:</b> {order.customerNote}
@@ -98,7 +98,7 @@ async function OrderPageContent({ params, searchParams }: PageProps<"/track/[cod
         <section>
           <h2 className="font-display text-2xl">What you ordered</h2>
           <div className="receipt mt-3 -rotate-1 text-sm">
-            <p className="mb-2 text-center font-display text-lg tracking-widest">~ BLOOM ~</p>
+            <p className="mb-2 text-center font-display text-lg tracking-widest">BLOOM</p>
             <ul className="space-y-1.5 font-medium">
               {lines.map((l, i) => (
                 <li key={i} className="flex justify-between gap-3">
@@ -114,7 +114,7 @@ async function OrderPageContent({ params, searchParams }: PageProps<"/track/[cod
               <span className="font-bold">Total</span><span className="font-display text-3xl">{formatPKR(order.total)}</span>
             </div>
             {order.cardMessage && (
-              <blockquote className="mt-4 rotate-1 rounded-xl border-[2.5px] border-ink bg-bubble/40 p-3 text-sm font-semibold italic">💌 “{order.cardMessage}”</blockquote>
+              <blockquote className="mt-4 rotate-1 rounded-xl border-[2.5px] border-ink bg-bubble/40 p-3 text-sm font-semibold italic">“{order.cardMessage}”</blockquote>
             )}
             <p className="mt-3 text-xs text-muted">
               Substitutions: {order.substitutionAllowed ? "allowed (similar flower, equal or higher value)" : "contact me first"}
@@ -124,12 +124,12 @@ async function OrderPageContent({ params, searchParams }: PageProps<"/track/[cod
 
         <section className="space-y-6">
           <div className="card bg-sky/40 p-5">
-            <h2 className="font-display text-2xl">{order.method === "PICKUP" ? "🏫 Pickup" : "🛵 Delivery"}</h2>
+            <h2 className="font-display text-2xl">{order.method === "PICKUP" ? "Pickup" : "Delivery"}</h2>
             <p className="mt-2 font-semibold">{order.slot ? fmtSlot(order.slot.start, order.slot.end) : "Time to be confirmed"}</p>
             <p className="mt-1 text-sm text-muted">{order.method === "PICKUP" ? settings.pickupPoint : order.location}</p>
           </div>
           <div className="card p-5">
-            <h2 className="font-display text-2xl">💸 Payment</h2>
+            <h2 className="font-display text-2xl">Payment</h2>
             <p className="mt-2 text-sm">
               {paymentLabel(order.paymentMethod)}{" "}
               <span className={`badge ml-1 ${order.paymentStatus === "PAID" ? "bg-mint" : order.paymentStatus === "REFUNDED" ? "bg-lilac" : "bg-tomato"}`}>

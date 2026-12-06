@@ -10,7 +10,7 @@ import { BouquetVisual } from "@/components/BouquetCard";
 import { FlowerDoodle } from "@/components/Doodles";
 
 const Q_COLORS = ["bg-bubble", "bg-sun", "bg-mint", "bg-lilac", "bg-sky"];
-const Q_EMOJI = ["🎉", "🥰", "💸", "🎨", "✨"];
+
 
 type B = FinderBouquet & { description: string; colors: string; imageUrl: string | null };
 
@@ -136,7 +136,7 @@ export function Finder({
     return (
       <div className="mt-8">
         <div className="flex items-center justify-between">
-          <h2 className="h-display text-4xl">Ta-da! Our picks 🎁</h2>
+          <h2 className="h-display text-4xl">Suggestions</h2>
           <button type="button" className="chip text-sm" onClick={() => setStep(0)}>← Change answers</button>
         </div>
         {results.length === 0 && (
@@ -156,14 +156,14 @@ export function Finder({
                 <div className="flex-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <h3 className="font-display text-2xl">
-                      {i === 0 && <span className="sticker mr-2 rotate-[-4deg] bg-bubble align-middle text-sm">★ Best match</span>}
+                      {i === 0 && <span className="sticker mr-2 rotate-[-4deg] bg-bubble align-middle text-sm">Best match</span>}
                       {b.name}
                     </h3>
                     <span className="sticker bg-paper">{formatPKR(r.total)}</span>
                   </div>
                   <p className="mt-1 text-sm text-muted">{b.description}</p>
                   <ul className="mt-2 space-y-0.5 text-sm font-semibold">
-                    {r.reasons.map((x) => <li key={x}>💚 {x}</li>)}
+                    {r.reasons.map((x) => <li key={x}>✓ {x}</li>)}
                   </ul>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
@@ -194,7 +194,7 @@ export function Finder({
               className="btn-sun relative mt-4"
               href={`/build?stems=${Object.entries(custom.stems).map(([id, n]) => `${id}:${n}`).join(",")}&wrap=${custom.wrappingId}&budget=${a.budget}`}
             >
-              Open in the builder ✂️
+              Open in the builder
             </Link>
           </div>
         )}
@@ -224,16 +224,13 @@ export function Finder({
         ))}
       </div>
       <div key={step} className="card animate-pop-in p-6 shadow-pop-lg md:p-8" style={{ ["--r" as string]: "0deg" }}>
-        <div className="flex items-center gap-3">
-          <span className={`grid h-12 w-12 place-items-center rounded-2xl border-[3px] border-ink text-2xl shadow-pop-sm ${Q_COLORS[step]}`}>{Q_EMOJI[step]}</span>
-          <p className="text-sm font-bold uppercase tracking-wider text-muted">Question {step + 1} of {steps.length}</p>
-        </div>
+        <p className="text-sm font-bold uppercase tracking-wider text-muted">Question {step + 1} of {steps.length}</p>
         <h2 className="h-display mt-4 text-4xl">{cur.title}</h2>
         <div className="mt-6">{cur.body}</div>
         <div className="mt-8 flex justify-between">
           <button type="button" className="btn-secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>← Back</button>
           <button type="button" className="btn-primary" disabled={!cur.done} onClick={() => setStep(step + 1)}>
-            {step === steps.length - 1 ? "Show my picks 🎁" : "Next →"}
+            {step === steps.length - 1 ? "Show suggestions" : "Next →"}
           </button>
         </div>
       </div>

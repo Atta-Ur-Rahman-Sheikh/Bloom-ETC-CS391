@@ -16,7 +16,7 @@ async function CheckoutPageContent() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <PageHeader title="Almost there!" kicker="🧺 checkout" color="bg-sun">
+      <PageHeader title="Checkout" color="bg-sun">
         No account needed. You&apos;re sending an order request: we confirm availability and the final price before you pay.
       </PageHeader>
       <CheckoutForm

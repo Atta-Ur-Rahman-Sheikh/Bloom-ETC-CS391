@@ -11,8 +11,7 @@ export function SupportForm({ orderCode }: { orderCode: string }) {
   if (state?.ok)
     return (
       <div className="card self-start animate-pop-in bg-mint p-8 text-center shadow-pop-lg">
-        <p className="text-5xl">💌</p>
-        <p className="mt-3 font-display text-3xl">Got it, thank you!</p>
+        <p className="mt-3 font-display text-3xl">Thanks, we&apos;ve got your message.</p>
         <p className="mt-2">We usually reply within a few hours during the day.</p>
       </div>
     );
@@ -48,7 +47,7 @@ export function SupportForm({ orderCode }: { orderCode: string }) {
         <textarea id="message" name="message" rows={5} className="input" defaultValue={v.message} placeholder="Include a payment transaction ID here if you've paid by transfer." />
         {fe.message && <p className="mt-1.5 w-fit rounded-full border-2 border-ink bg-tomato px-2.5 py-0.5 text-xs font-bold">{fe.message}</p>}
       </div>
-      <button className="btn-primary w-full py-3 text-lg" disabled={pending}>{pending ? "Sending…" : "Send message ✉️"}</button>
+      <button className="btn-primary w-full py-3 text-lg" disabled={pending}>{pending ? "Sending…" : "Send message"}</button>
     </form>
   );
 }

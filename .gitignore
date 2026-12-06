@@ -44,3 +44,10 @@ next-env.d.ts
 # local database
 prisma/*.db
 prisma/*.db-journal
+
+# cloudflare
+.open-next
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example

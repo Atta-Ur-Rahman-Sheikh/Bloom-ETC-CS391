@@ -15,9 +15,9 @@ export function FindOrderForm() {
         <input id="phone" name="phone" className="input" inputMode="tel" placeholder="0300 1234567" defaultValue={state?.values?.phone} required />
       </div>
       {state?.error && (
-        <p className="animate-pop-in rounded-2xl border-[3px] border-ink bg-tomato p-3 text-sm font-bold" role="alert">🙈 {state.error}</p>
+        <p className="animate-pop-in rounded-2xl border-[3px] border-ink bg-tomato p-3 text-sm font-bold" role="alert">{state.error}</p>
       )}
-      <button className="btn-primary w-full py-3 text-lg" disabled={pending}>{pending ? "Looking…" : "Find my order 🔎"}</button>
+      <button className="btn-primary w-full py-3 text-lg" disabled={pending}>{pending ? "Looking…" : "Find my order"}</button>
     </form>
   );
 }

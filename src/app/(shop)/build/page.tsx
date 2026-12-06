@@ -22,8 +22,8 @@ async function BuildPageContent({ searchParams }: PageProps<"/build">) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <PageHeader title="Build your own bouquet" kicker="✂️ florist mode" color="bg-mint">
-        Pick the stems and the wrap, and watch it grow in 3D. Every option is florist-approved, and the price updates as you go.
+      <PageHeader title="Build your own bouquet" color="bg-mint">
+        Choose the stems, wrapping and extras. Every option is approved by our partner florist, and the price updates as you go.
       </PageHeader>
       <Builder
         catalog={catalog}

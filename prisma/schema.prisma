@@ -1,14 +1,15 @@
-// Bloom data model.
-// SQLite for local development. To deploy, change the provider to "postgresql"
-// and point DATABASE_URL at a hosted database (Neon, Supabase, ...).
+// Bloom data model. Postgres everywhere: Supabase in production, any Postgres locally.
+// DATABASE_URL is what the app uses (Supabase: the pooled "transaction" URL, port 6543).
+// DIRECT_URL is used by the Prisma CLI for db push / migrations (Supabase: the direct or session URL, port 5432).
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // A ready-made bouquet from the curated catalogue (5-8 in the pilot).

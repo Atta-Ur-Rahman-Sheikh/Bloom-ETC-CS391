@@ -50,3 +50,24 @@ export function headsForStems(
   for (let i = 0; groups.some((g) => g.length > i); i++) for (const g of groups) if (g[i]) out.push(g[i]);
   return out;
 }
+
+/** Add-ons the 3D viewer can draw next to the bouquet. */
+export type ExtraKind = "card" | "chocolate" | "teddy" | "balloon";
+
+export function extraKind(name: string): ExtraKind | null {
+  const n = name.toLowerCase();
+  if (/card|note/.test(n)) return "card";
+  if (/choc/.test(n)) return "chocolate";
+  if (/teddy|bear/.test(n)) return "teddy";
+  if (/balloon/.test(n)) return "balloon";
+  return null;
+}
+
+export function extrasFor(addOnIds: string[], addOns: { id: string; name: string }[]): ExtraKind[] {
+  const out: ExtraKind[] = [];
+  for (const id of addOnIds) {
+    const k = extraKind(addOns.find((a) => a.id === id)?.name ?? "");
+    if (k && !out.includes(k)) out.push(k);
+  }
+  return out;
+}

@@ -1,12 +1,25 @@
 import "server-only";
 import { io } from "next/cache";
+import { cache } from "react";
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+/**
+ * One Prisma client per request. Cloudflare Workers can't share a database connection between requests,
+ * so the client is created lazily and memoised with React's per-request cache.
+ */
+const getClient = cache(
+  () => new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL ?? "", maxUses: 1 }) }),
+);
 
-export const db = globalForPrisma.prisma ?? new PrismaClient();
-
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
+/** Use like a normal PrismaClient: `db.order.findMany(...)`. Each access resolves to this request's client. */
+export const db = new Proxy({} as PrismaClient, {
+  get(_, prop) {
+    const client = getClient();
+    const value = Reflect.get(client, prop);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});
 
 export async function getSettings() {
   return (

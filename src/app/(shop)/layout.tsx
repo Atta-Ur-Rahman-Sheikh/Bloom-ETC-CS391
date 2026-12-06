@@ -8,6 +8,9 @@ const NAV = [
   { href: "/track", label: "Track", hover: "hover:bg-sky" },
 ];
 
+// Every page reads live data from Postgres, so render on each request (never at build time).
+export const dynamic = "force-dynamic";
+
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -29,7 +32,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
             ))}
           </nav>
           <Link href="/bouquets" className="btn-sun hidden py-2 md:inline-flex">
-            Send flowers <span className="animate-wiggle">🌷</span>
+            Send flowers
           </Link>
           <details className="group relative md:hidden">
             <summary className="btn-sun list-none px-4 py-2" aria-label="Menu">Menu</summary>
@@ -52,8 +55,8 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
         <HeartDoodle className="absolute right-[10%] top-16 h-12 w-12 animate-float-slow" style={{ ["--r" as string]: "12deg" }} />
         <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-6 pt-16 sm:grid-cols-3">
           <div>
-            <p className="font-display text-2xl text-sun">Made with love (and petals)</p>
-            <p className="mt-2 max-w-xs text-paper/75">Flowers for GIKI, made simple. Built by five students who were tired of not knowing where to buy flowers on campus.</p>
+            <p className="font-display text-2xl text-sun">Bloom</p>
+            <p className="mt-2 max-w-xs text-paper/75">A student-run flower ordering service for GIKI. We work with a partner florist and hand over bouquets on campus.</p>
           </div>
           <div className="flex flex-col gap-2">
             <p className="font-display text-xl text-bubble">Shop</p>

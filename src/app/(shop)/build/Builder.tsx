@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { formatPKR, priceOrder, type Catalog } from "@/lib/pricing";
 import { ARRANGEMENT_FEE, CUSTOM_MAX_STEMS, CUSTOM_MIN_STEMS } from "@/lib/constants";
 import { saveDraft } from "@/lib/draft";
-import { flowerType, headsForStems } from "@/lib/bouquet3d";
+import { extrasFor, flowerType, headsForStems } from "@/lib/bouquet3d";
 import { Bouquet3D } from "@/components/three/Bouquet3D";
 import { FlowerDoodle, FlowerIcon } from "@/components/Doodles";
 import { AddOnPicker } from "@/components/AddOnPicker";
@@ -64,7 +64,7 @@ export function Builder({ catalog, orderingOpen, initialStems, initialWrap, init
       <div className="space-y-12">
         <section>
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <StepTitle n={1}>Fill the pantry</StepTitle>
+            <StepTitle n={1}>Flowers</StepTitle>
             <span className={`sticker text-sm ${totalStems < CUSTOM_MIN_STEMS ? "bg-tomato" : "bg-mint"}`}>
               {totalStems} / {CUSTOM_MAX_STEMS} stems{totalStems < CUSTOM_MIN_STEMS && ` · need ${CUSTOM_MIN_STEMS}+`}
             </span>
@@ -126,7 +126,7 @@ export function Builder({ catalog, orderingOpen, initialStems, initialWrap, init
         </section>
 
         <section>
-          <StepTitle n={2}>Wrap it up</StepTitle>
+          <StepTitle n={2}>Wrapping</StepTitle>
           <div className="mt-5 flex flex-wrap gap-3">
             {wrappings.map((w) => {
               const on = w.id === wrappingId;
@@ -149,7 +149,7 @@ export function Builder({ catalog, orderingOpen, initialStems, initialWrap, init
         </section>
 
         <section>
-          <StepTitle n={3}>Little extras</StepTitle>
+          <StepTitle n={3}>Extras</StepTitle>
           <div className="mt-5">
             <AddOnPicker addOns={catalog.addOns} value={addOnIds} onChange={setAddOnIds} />
           </div>
@@ -159,18 +159,14 @@ export function Builder({ catalog, orderingOpen, initialStems, initialWrap, init
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <div className="card overflow-hidden shadow-pop-lg">
           <div className="relative aspect-square border-b-[3px] border-ink bg-lilac">
-            <div
-              className="absolute inset-0 opacity-20"
-              style={{ backgroundImage: "radial-gradient(#1d1626 1.5px, transparent 1.5px)", backgroundSize: "18px 18px" }}
-            />
             {heads.length ? (
-              <Bouquet3D heads={heads} wrap={wrap?.hex} autoRotate={autoRotate} />
+              <Bouquet3D heads={heads} wrap={wrap?.hex} extras={extrasFor(addOnIds, catalog.addOns)} autoRotate={autoRotate} />
             ) : (
               <div className="relative grid h-full place-items-center p-6 text-center">
                 <div>
                   <FlowerDoodle className="mx-auto h-24 w-24 animate-float" />
-                  <p className="mt-4 font-display text-2xl">Your bouquet lives here</p>
-                  <p className="text-sm">Tap a flower to plant your first stem 🌱</p>
+                  <p className="mt-4 font-display text-2xl">Your bouquet preview</p>
+                  <p className="text-sm">Tap a flower to add your first stem.</p>
                 </div>
               </div>
             )}
@@ -180,13 +176,13 @@ export function Builder({ catalog, orderingOpen, initialStems, initialWrap, init
                 onClick={() => setAutoRotate((v) => !v)}
                 className="absolute right-3 top-3 rounded-full border-[2.5px] border-ink bg-paper px-3 py-1 text-xs font-bold shadow-pop-sm"
               >
-                {autoRotate ? "⏸ pause spin" : "▶ spin"}
+                {autoRotate ? "Stop spinning" : "Spin"}
               </button>
             )}
           </div>
           <div className="space-y-4 p-5">
             <label className="flex items-center justify-between gap-3 text-sm font-bold">
-              <span>💰 My budget (optional)</span>
+              <span>Budget (optional)</span>
               <input
                 type="number"
                 min={0}
@@ -201,7 +197,7 @@ export function Builder({ catalog, orderingOpen, initialStems, initialWrap, init
             <PriceBreakdown price={price} budget={budget} note="Delivery (if you choose it) is added at checkout. We confirm availability before you pay." />
             {totalStems > 0 && blocking.length > 0 && (
               <ul className="rounded-2xl border-[3px] border-ink bg-tomato/40 p-3 text-sm font-semibold">
-                {blocking.map((e) => <li key={e}>⚠️ {e}</li>)}
+                {blocking.map((e) => <li key={e}>{e}</li>)}
               </ul>
             )}
             <button
@@ -216,7 +212,7 @@ export function Builder({ catalog, orderingOpen, initialStems, initialWrap, init
             </button>
             {totalStems > 0 && (
               <button type="button" className="w-full text-center text-sm font-semibold text-muted hover:text-rose-600" onClick={() => setStems({})}>
-                🧹 Clear all stems
+                Clear all stems
               </button>
             )}
           </div>
